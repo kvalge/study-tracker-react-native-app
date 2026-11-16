@@ -1,8 +1,10 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, ListRenderItem, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AddSubjectModal } from "@/components/AddSubjectModal";
 import { EmptyState } from "@/components/EmptyState";
+import { FloatingAddButton } from "@/components/FloatingAddButton";
 import { SubjectCard } from "@/components/SubjectCard";
 import { Colors } from "@/constants/Colors";
 import { Sizes, Spacing } from "@/constants/Layout";
@@ -12,13 +14,20 @@ import { confirmDelete, showError } from "@/utils/alerts";
 import { getWeeklyMinutesBySubject } from "@/utils/progress";
 
 /**
- * Subjects screen: list of subjects with weekly progress and delete.
+ * Subjects screen: list of subjects with weekly progress, add (floating button + modal) and delete.
  * Only the left/right safe areas are applied: the header covers the top and the tab bar covers the bottom.
  */
 export default function SubjectsScreen() {
-  const { subjects, sessions, deleteSubject } = useStudyData();
+  const { subjects, sessions, addSubject, deleteSubject } = useStudyData();
+  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
 
   const weeklyMinutes = useMemo(() => getWeeklyMinutesBySubject(sessions), [sessions]);
+
+  /** Opens the Add Subject modal. */
+  const openAddModal = useCallback(() => setIsAddModalVisible(true), []);
+
+  /** Closes the Add Subject modal. */
+  const closeAddModal = useCallback(() => setIsAddModalVisible(false), []);
 
   /** Asks for confirmation, then deletes the subject and all of its sessions. */
   const handleDelete = useCallback(
@@ -59,9 +68,15 @@ export default function SubjectsScreen() {
           <EmptyState
             icon="book-outline"
             title="No subjects yet"
-            message="Add your first subject to start tracking your weekly study goals."
+            message="Tap the + button to add your first subject and set a weekly study goal."
           />
         }
+      />
+      <FloatingAddButton onPress={openAddModal} accessibilityLabel="Add subject" />
+      <AddSubjectModal
+        visible={isAddModalVisible}
+        onClose={closeAddModal}
+        onSubmit={addSubject}
       />
     </SafeAreaView>
   );

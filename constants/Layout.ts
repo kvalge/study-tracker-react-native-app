@@ -44,6 +44,18 @@ export const Sizes = {
   emptyStateIcon: 64,
   /** Height of multi-line inputs such as session notes. */
   multilineInputHeight: 96,
+  /** Maximum width of modal forms, so they stay readable on wide landscape screens. */
+  formMaxWidth: 600,
+  /** Border width that marks the selected color swatch. */
+  selectedBorderWidth: 3,
+} as const;
+
+/** Small shadow for floating elements (elevation on Android, shadow* on iOS). */
+export const Shadow = {
+  elevation: 4,
+  shadowOpacity: 0.25,
+  shadowRadius: 4,
+  shadowOffset: { width: 0, height: 2 },
 } as const;
 
 /** Opacity values for interactive feedback. */
