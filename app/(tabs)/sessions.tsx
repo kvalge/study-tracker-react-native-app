@@ -1,25 +1,43 @@
-import { useCallback, useMemo } from "react";
+import { useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, ListRenderItem, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { AddSessionModal } from "@/components/AddSessionModal";
 import { EmptyState } from "@/components/EmptyState";
+import { FloatingAddButton } from "@/components/FloatingAddButton";
 import { SessionCard } from "@/components/SessionCard";
 import { Colors } from "@/constants/Colors";
 import { Sizes, Spacing } from "@/constants/Layout";
 import { useStudyData } from "@/hooks/useStudyData";
 import type { StudySession } from "@/types";
-import { confirmDelete, showError } from "@/utils/alerts";
+import { askToAddSubjectFirst, confirmDelete, showError } from "@/utils/alerts";
 import { indexSubjectsById, sortSessionsNewestFirst } from "@/utils/sessions";
 
 /**
- * Sessions screen: list of study sessions (newest first), each matched to its subject, with delete.
+ * Sessions screen: list of study sessions (newest first), each matched to its subject,
+ * with add (floating button + modal, only when subjects exist) and delete.
  * Only the left/right safe areas are applied: the header covers the top and the tab bar covers the bottom.
  */
 export default function SessionsScreen() {
-  const { subjects, sessions, deleteSession } = useStudyData();
+  const router = useRouter();
+  const { subjects, sessions, addSession, deleteSession } = useStudyData();
+  const [isAddModalVisible, setIsAddModalVisible] = useState(false);
 
   const sortedSessions = useMemo(() => sortSessionsNewestFirst(sessions), [sessions]);
   const subjectsById = useMemo(() => indexSubjectsById(subjects), [subjects]);
+
+  /** Opens the Add Session modal, or asks the user to add a subject first if there are none. */
+  const handleAddPress = useCallback(() => {
+    if (subjects.length === 0) {
+      askToAddSubjectFirst(() => router.navigate("/subjects"));
+      return;
+    }
+    setIsAddModalVisible(true);
+  }, [subjects.length, router]);
+
+  /** Closes the Add Session modal. */
+  const closeAddModal = useCallback(() => setIsAddModalVisible(false), []);
 
   /** Asks for confirmation, then deletes the session. */
   const handleDelete = useCallback(
@@ -55,9 +73,16 @@ export default function SessionsScreen() {
           <EmptyState
             icon="rocket-outline"
             title="Ready when you are!"
-            message="Every expert was once a beginner. Log your first study session and start building momentum."
+            message="Every expert was once a beginner. Tap the + button to log your first study session and start building momentum."
           />
         }
+      />
+      <FloatingAddButton onPress={handleAddPress} accessibilityLabel="Add study session" />
+      <AddSessionModal
+        visible={isAddModalVisible}
+        subjects={subjects}
+        onClose={closeAddModal}
+        onSubmit={addSession}
       />
     </SafeAreaView>
   );
@@ -71,7 +96,7 @@ const styles = StyleSheet.create({
   listContent: {
     flexGrow: 1,
     padding: Spacing.lg,
-    // Extra bottom space so the floating add button (Task 8) never covers the last card.
+    // Extra bottom space so the floating add button never covers the last card.
     paddingBottom: Sizes.fabSize + Spacing.xl * 2,
     gap: Spacing.md,
   },

@@ -48,3 +48,33 @@ export function validateSubjectForm(
 
   return { ok: true, value: { name: trimmedName, weeklyGoal } };
 }
+
+/**
+ * Validates the Add Session form: a subject that still exists must be selected,
+ * and the duration must be a number of minutes in (0, 1440].
+ */
+export function validateSessionForm(
+  subjectId: string | null,
+  durationText: string,
+  existingSubjectIds: string[],
+): ValidationResult<{ subjectId: string; duration: number }> {
+  if (subjectId === null || !existingSubjectIds.includes(subjectId)) {
+    return { ok: false, error: "Please select a subject for this session." };
+  }
+
+  const duration = parsePositiveNumber(durationText);
+  if (duration === null) {
+    return {
+      ok: false,
+      error: "Duration must be a number of minutes greater than 0, for example 45.",
+    };
+  }
+  if (duration > Limits.maxSessionMinutes) {
+    return {
+      ok: false,
+      error: `Duration cannot be more than ${Limits.maxSessionMinutes} minutes (24 hours).`,
+    };
+  }
+
+  return { ok: true, value: { subjectId, duration } };
+}
