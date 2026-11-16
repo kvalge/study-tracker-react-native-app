@@ -1,15 +1,6 @@
-import { Text, View } from "react-native";
+import { Redirect } from "expo-router";
 
+/** Entry route: sends the user straight to the Subjects tab. */
 export default function Index() {
-  return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>App!!!</Text>
-    </View>
-  );
+  return <Redirect href="/subjects" />;
 }
