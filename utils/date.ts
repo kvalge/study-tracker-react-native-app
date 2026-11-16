@@ -3,6 +3,23 @@ const MS_PER_HOUR = 60 * MS_PER_MINUTE;
 const MS_PER_DAY = 24 * MS_PER_HOUR;
 const DAYS_PER_WEEK = 7;
 
+const MINUTES_PER_HOUR = 60;
+
+/** Formats a duration in minutes as "45 min", "2 h" or "1 h 30 min" (rounded to whole minutes). */
+export function formatDuration(minutes: number): string {
+  const totalMinutes = Math.round(minutes);
+  if (totalMinutes < 1) {
+    return "<1 min";
+  }
+
+  const hours = Math.floor(totalMinutes / MINUTES_PER_HOUR);
+  const rest = totalMinutes % MINUTES_PER_HOUR;
+  if (hours === 0) {
+    return `${rest} min`;
+  }
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
 /** Returns a new Date set to 00:00 local time on the same calendar day. */
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
