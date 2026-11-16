@@ -1,0 +1,85 @@
+---
+description: Study Tracker mobile app requirements
+alwaysApply: true
+---
+
+# Task: Study Tracker mobile app (React Native, Expo Router, TypeScript)
+
+A mobile app for tracking study sessions across subjects, with weekly goals and progress.
+Work step by step (see general rules): one component/feature at a time, ask permission before the next.
+
+## Running the app
+- Expo Go will NOT work. Use a development build:
+  - npx expo prebuild
+  - npx expo run:android
+  - npx expo start --dev-client
+- In app.json "orientation": "default" . The app must work in portrait and in landscape.
+
+## Structure
+app/
+  index.tsx            -> <Redirect href="/subjects" /> (from expo-router)
+  _layout.tsx          -> root Stack
+  (tabs)/
+    _layout.tsx        -> tab navigator (Subjects, Sessions) with Ionicons
+    subjects.tsx
+    sessions.tsx
+components/ SubjectCard.tsx, SessionCard.tsx, AddSubjectModal.tsx, AddSessionModal.tsx
+constants/Colors.ts    -> create manually (reset-project removes the template one)
+types/index.ts
+utils/storage.ts       -> PROVIDED, in-memory storage. Do not change its API:
+                          storageUtils.saveSubjects / loadSubjects / saveSessions / loadSessions (all async)
+
+## Types (types/index.ts)
+export interface Subject {
+  id: string;
+  name: string;
+  weeklyGoal: number;  // hours
+  color: string;       // hex, e.g. "#4F46E5"
+  createdAt: string;   // ISO date string
+}
+export interface StudySession {
+  id: string;
+  subjectId: string;   // references Subject.id
+  duration: number;    // minutes
+  date: string;        // ISO date string
+  note: string;        // may be empty
+  createdAt: string;   // ISO date string
+}
+IDs: Date.now().toString() is enough.
+
+## Components
+SubjectCard: subject name in its color; weekly progress (hours done / goal hours); percentage + progress bar; delete button with icon.
+SessionCard: subject name with colored indicator; relative date; duration with icon; notes section; delete button.
+AddSubjectModal: name (required); weekly goal in hours (required, number > 0); color picker grid with predefined colors; validation with error Alert; Cancel and Submit buttons.
+AddSessionModal: radio button group to select subject (build from Pressable + Ionicons radio-button-on / radio-button-off); duration in minutes (required, number > 0); multi-line notes input; validation with error Alert; date set automatically to now; Cancel and Submit buttons.
+Both modals: wrap the form in a ScrollView so Submit stays reachable in landscape with the keyboard open.
+
+## Screens
+Subjects screen:
+- Reload subjects AND sessions on every focus: useFocusEffect (expo-router) + useCallback. (useEffect with [] runs only once because tabs stay mounted.)
+- FlatList of subjects; empty state when none; a way to add a subject (FAB or header button).
+- Weekly progress = hours studied in the current week (Monday-Sunday) vs. goal.
+- Delete subject with confirmation (Alert.alert with Cancel / Delete, style "destructive"); also deletes that subject's sessions.
+Sessions screen:
+- Reload subjects AND sessions on every focus.
+- FlatList of sessions, newest first; motivational empty state.
+- Add-session button; if no subjects exist, tell the user to add a subject first.
+- Match each session to its subject for display; handle deletion.
+
+## Implementation hints
+- Numeric inputs: <TextInput keyboardType="numeric" />; value is a string, so convert with Number() and check Number.isFinite() and > 0 before saving.
+- Progress bar: two nested Views; inner width `${percent}%`, percent clamped to 0-100.
+
+## Acceptance checklist
+1. Add subjects with valid data
+2. Reject invalid subject data (empty name, invalid goal)
+3. Accurate weekly progress
+4. Progress bars correct (0-100%)
+5. Deleting a subject deletes its sessions
+6. Sessions can be added only when subjects exist
+7. Reject invalid session data
+8. Sessions linked to the correct subject
+9. Weekly progress updates after a session is added or deleted
+10. Appropriate empty states
+11. Smooth tab navigation
+12. Landscape works: every screen and modal still usable

@@ -1,0 +1,26 @@
+---
+description: Expo / React Native project rules
+alwaysApply: true
+---
+
+This is an Expo SDK 53 / React Native app. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+
+## Expo changes often, do not trust training data
+Before writing code that touches Expo or React Native APIs, check the docs for SDK 53:
+https://docs.expo.dev/versions/v53.0.0/
+Index of all docs: https://docs.expo.dev/llms.txt
+
+## Commands
+- npx expo install <package>   # always use this instead of npm install
+- npx expo start
+- npx expo lint
+- npx tsc --noEmit
+Run lint and typecheck before declaring a task done.
+
+## Navigation
+- Use Expo Router. Routes live in app/ (each file is a screen, _layout.tsx defines navigators).
+- Keep components, hooks and utils outside app/.
+
+## Rules
+- Do not create or edit android/ by hand. Configure native behavior in app.json.
+- Prefer Expo modules over third-party libraries.

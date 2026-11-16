@@ -1,0 +1,48 @@
+---
+description: General workflow and code quality rules for this React Native app
+alwaysApply: true
+---
+
+## Core Rules
+- Generate the plan according to task.mdc to plan.mdc file, the plan should be composed of small tasks/steps and substeps under each task.
+- Work step by step, only one task/functionality at a time. After implementing a task, ask permission before moving on to the next one.
+- `npx expo lint` and `npx tsc --noEmit` must both pass with no errors at the end of every step.
+- Fix all errors and warnings before declaring a step done. Do not suppress them with eslint-disable or @ts-ignore.
+- After each step done, update the plan in .cursor/plan.mdc (what is done or changed), write commit message and commit to git.
+
+## Testing on the emulator
+- After each step, give a short manual test checklist for the Android emulator: what to tap, what I should see, and what should NOT happen.
+- Say clearly whether the step is visible in the app yet (some steps, like types or storage, have nothing to see).
+- Do not run `npx expo run:android`, `npx expo prebuild` or `npx expo start` yourself. I run the app and Metro myself. Only run lint and typecheck.
+- Wait for my result ("works" or the error message) before proposing the next step.
+- For each feature, include the edge cases from the acceptance checklist (empty input, invalid number, empty list).
+- Remember that storage is in memory only: data disappears when the app is reloaded or restarted. That is expected, not a bug.
+
+## Code Quality
+- Write clean, modular, maintainable TypeScript.
+- Prefer simplicity over complexity.
+- Use small components and functions with a single responsibility.
+- Avoid duplication and hardcoded values (use constants, theme files).
+- Use TypeScript types for props, state and data. Avoid `any`.
+- Add always comments for every function/functionality that explains clearly what code is doing.
+- Keep components, hooks, services, utils and constants in separate folders outside app/.
+
+## Project Consistency
+- Install packages with `npx expo install <package>` so package.json stays SDK-compatible.
+- Keep .env.example updated with all required variables, using placeholder values only.
+- Keep .gitignore updated (node_modules, .env, .expo, build output, local files).
+- Generate and then keep README.md updated when functionality or setup steps change.
+- Run `npx expo lint` and `npx tsc --noEmit` before declaring a task done.
+
+## Security
+- Never commit .env or real secrets.
+- Remember that EXPO_PUBLIC_ variables are visible inside the app bundle. Never put private keys there.
+- Store sensitive user data with expo-secure-store, not AsyncStorage.
+
+## Stability
+- The app must handle restarts, missing data and no network without crashing.
+- Changes to stored data formats must not break data saved by earlier versions.
+
+## Architecture
+- Separate concerns: screens (app/) only compose UI; logic goes in hooks, data access in services, helpers in utils.
+- Follow React Native and Expo best practices: functional components, hooks, mobile-first layouts, cross-platform compatibility (iOS and Android).
