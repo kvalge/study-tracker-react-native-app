@@ -40,4 +40,16 @@ export const Sizes = {
   fabSize: 56,
   /** Standard icon size. */
   icon: 24,
+  /** Large icon shown in empty states. */
+  emptyStateIcon: 64,
+  /** Height of multi-line inputs such as session notes. */
+  multilineInputHeight: 96,
+} as const;
+
+/** Opacity values for interactive feedback. */
+export const Opacity = {
+  /** Applied to buttons while they are pressed. */
+  pressed: 0.7,
+  /** Applied to disabled buttons. */
+  disabled: 0.5,
 } as const;

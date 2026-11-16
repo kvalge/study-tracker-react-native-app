@@ -1,12 +1,10 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Tabs } from "expo-router";
-import { ComponentProps } from "react";
 import { StyleSheet } from "react-native";
 
 import { Colors } from "@/constants/Colors";
 import { FontSize } from "@/constants/Layout";
-
-type IoniconName = ComponentProps<typeof Ionicons>["name"];
+import type { IoniconName } from "@/types/icons";
 
 interface TabIconProps {
   focused: boolean;
