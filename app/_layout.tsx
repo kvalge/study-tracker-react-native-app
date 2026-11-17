@@ -6,7 +6,10 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 // Keep the splash screen up until the icon font is ready, so icons are never drawn blank.
-SplashScreen.preventAutoHideAsync();
+// Called at load time (not awaited) so it runs before the first render.
+SplashScreen.preventAutoHideAsync().catch((error: unknown) => {
+  console.warn("Could not keep the splash screen up:", error);
+});
 
 /**
  * Root layout: preloads the Ionicons font, then shows a Stack without its own header
@@ -22,7 +25,9 @@ export default function RootLayout() {
       console.warn("Icon font failed to load:", fontError);
     }
     if (fontsLoaded || fontError) {
-      SplashScreen.hideAsync();
+      SplashScreen.hideAsync().catch((error: unknown) => {
+        console.warn("Could not hide the splash screen:", error);
+      });
     }
   }, [fontsLoaded, fontError]);
 
