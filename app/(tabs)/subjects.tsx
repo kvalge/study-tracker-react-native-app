@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { FlatList, ListRenderItem, StyleSheet } from "react-native";
+import { FlatList, ListRenderItem, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AddSubjectModal } from "@/components/AddSubjectModal";
@@ -60,10 +60,12 @@ export default function SubjectsScreen() {
   return (
     <SafeAreaView style={styles.container} edges={["left", "right"]}>
       <FlatList
+        style={styles.list}
         data={subjects}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={ListSeparator}
         ListEmptyComponent={
           <EmptyState
             icon="book-outline"
@@ -82,16 +84,27 @@ export default function SubjectsScreen() {
   );
 }
 
+/** Vertical space between cards. A contentContainerStyle gap is not counted in the FlatList scroll height. */
+function ListSeparator() {
+  return <View style={styles.separator} />;
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  // Bounded height so the list scrolls instead of growing past the screen and getting clipped.
+  list: {
+    flex: 1,
   },
   listContent: {
     flexGrow: 1,
     padding: Spacing.lg,
     // Extra bottom space so the floating add button never covers the last card.
     paddingBottom: Sizes.fabSize + Spacing.xl * 2,
-    gap: Spacing.md,
+  },
+  separator: {
+    height: Spacing.md,
   },
 });
