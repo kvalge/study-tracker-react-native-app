@@ -1,8 +1,8 @@
 # Study Tracker React Native Mobile App
 
 A mobile app for tracking study sessions across subjects, with weekly goals and progress bars.
-Built with Expo SDK 53, Expo Router and TypeScript.
-Light theme only. Works in portrait and landscape (`"orientation": "default"` in `app.json`).
+Built with Expo SDK 53, Expo Router and TypeScript.  
+Built with Cursor.
 
 ## Features
 - **Subjects:** name, weekly goal in hours, and a color from a fixed palette. A floating + button opens the form.
